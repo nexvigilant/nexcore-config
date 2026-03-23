@@ -1,158 +1,40 @@
-# NexCore Config
+# nexcore-config
 
-Type-safe configuration consolidation for the NexCore ecosystem.
+Part of the [NexVigilant](https://nexvigilant.com) pharmacovigilance platform.
 
-## Overview
+## About NexVigilant
 
-Consolidates scattered JSON/INI configuration files (`.claude.json`, `.gemini.json`, `.gitconfig`) into unified Rust types with compile-time validation and serde support.
+NexVigilant makes pharmacovigilance accessible. We build open computation tools for drug safety signal detection, causality assessment, and regulatory intelligence — because patient safety knowledge should be available to everyone willing to learn.
 
-## Benefits
+**Live tools:** [mcp.nexvigilant.com](https://mcp.nexvigilant.com) — 193 MCP tools for AI-powered pharmacovigilance, free to connect.
 
-- ✅ **Type-Safe**: Compile-time validation via Rust types
-- ✅ **Single Source**: One TOML file vs 8 scattered files
-- ✅ **Fast**: <1ms loading with lazy-static (vs 15-20ms JSON parsing)
-- ✅ **Validated**: MCP server paths checked at load time
-- ✅ **Consistent**: Unified TOML format
-- ✅ **Compact**: Eliminates ~225KB of backup duplicates
+## Installation
 
-## Quick Start
-
-### Try the Consolidation Tool
-
-```bash
-# Dry-run to see what consolidated config would look like
-cargo run --example consolidate
-
-# Generate actual consolidated config
-cargo run --example consolidate -- --output ~/nexcore/config.toml
+```toml
+[dependencies]
+nexcore-config = { git = "https://github.com/nexvigilant/nexcore-config" }
 ```
 
-### Use in Your Code
-
-```rust
-use nexcore_config::{ClaudeConfig, Validate};
-
-// Load configuration
-let config = ClaudeConfig::from_file("~/.claude.json")?;
-
-// Validate
-config.validate()?;
-
-// Type-safe access
-for (name, server) in &config.mcp_servers {
-    match server {
-        McpServerConfig::Stdio { command, .. } => {
-            println!("MCP server: {} → {}", name, command);
-        }
-    }
-}
-```
-
-## Features
-
-### Configuration Types
-
-- **Claude Code**: Projects, MCP servers, feature flags, skill usage
-- **Gemini**: Hook definitions with validation
-- **Git**: User, aliases, pull/fetch settings, credential helpers
-
-### Validation
-
-All configs implement the `Validate` trait:
-
-```rust
-pub trait Validate {
-    fn validate(&self) -> Result<()>;
-}
-```
-
-Validation includes:
-- MCP server command existence checks
-- Path traversal prevention (`..`, `~`)
-- Command injection detection (`;`, `&&`, `|`)
-- Email format validation
-- Timeout reasonableness checks
-
-### Type Safety
-
-```rust
-// MCP server configs are tagged enums
-#[derive(Serialize, Deserialize)]
-#[serde(tag = "type")]
-pub enum McpServerConfig {
-    Stdio {
-        command: String,
-        args: Vec<String>,
-        env: HashMap<String, String>,
-    },
-}
-
-// Project configs with performance tracking
-pub struct ProjectConfig {
-    pub mcp_servers: HashMap<String, McpServerConfig>,
-    pub performance: PerformanceStats,
-    pub react_vulnerability_cache: VulnerabilityCache,
-    // ...
-}
-```
-
-## Migration
-
-See [MIGRATION.md](./MIGRATION.md) for complete migration guide.
-
-**Summary**:
-1. Run dry-run: `cargo run --example consolidate`
-2. Generate config: `cargo run --example consolidate -- --output ~/nexcore/config.toml`
-3. Backup originals
-4. Update tools to use `nexcore_config`
-5. Archive old backup files
-
-## Performance
-
-| Metric | Before (JSON) | After (Rust) | Improvement |
-|--------|--------------|--------------|-------------|
-| Startup time | 15-20ms | <1ms | 15-20x |
-| File count | 8 files | 1 file | 8x reduction |
-| Total size | ~270KB | ~50KB | 5.4x smaller |
-| Validation | Runtime | Compile-time | Zero cost |
-| Type safety | None | Full | 100% coverage |
-
-## Testing
-
-```bash
-# Run all tests
-cargo test
-
-# Run with output
-cargo test -- --nocapture
-
-# Run specific test
-cargo test test_mcp_server_stdio_deserialization
-```
-
-## Documentation
-
-```bash
-# Generate and open docs
-cargo doc --open
-```
-
-## Examples
-
-See `examples/` directory:
-- **consolidate.rs**: Dry-run consolidation tool
+> **Note:** This crate was developed as part of the [nexcore](https://github.com/nexvigilant) workspace. Some dependencies may reference workspace-level configuration. See individual `Cargo.toml` for details.
 
 ## License
 
-MIT
+**Personal, non-commercial use only.** See [LICENSE](LICENSE) for full terms.
 
-## Authors
+Organizations of any kind must have explicit written permission for use.
+Contact [matthew@nexvigilant.com](mailto:matthew@nexvigilant.com) for licensing.
 
-- Matthew Campion, PharmD
-- NexVigilant Team
+## Contributing
+
+Contributions are welcome under the following terms:
+
+1. **Fork & PR.** Fork this repository, make your changes, and submit a pull request.
+2. **CLA.** By submitting a pull request, you agree that your contributions become the property of NexVigilant LLC under the same license terms.
+3. **Code quality.** All Rust code must pass `cargo clippy -- -D warnings` and `cargo fmt --check`.
+4. **Tests.** New functionality should include tests. Run `cargo test --lib` before submitting.
+
+For questions or discussion, open an issue or reach out at [matthew@nexvigilant.com](mailto:matthew@nexvigilant.com).
 
 ---
 
-**Status**: Production-ready
-**Version**: 0.1.0
-**Created**: 2026-01-31
+Built by [NexVigilant LLC](https://nexvigilant.com) — Pharmacovigilance for NexVigilants.
